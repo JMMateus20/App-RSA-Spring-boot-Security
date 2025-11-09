@@ -1,0 +1,30 @@
+1. Es importante usar la anotacion @Transactional en cada metodo de un servicio para
+que Spring maneje automaticamente las transacciones, y si ocurre algun problema de
+integridad o algun error al momento de hacer una operacion en la base de datos,
+realice un Rollback de forma automática.
+
+2. En el metodo update, es importante entender que los cambios en el registro no se veran
+en la base de datos hasta que finalice la transaccion, es decir, hasta que finalice la
+ejecucion total del metodo, y por ende, las excepciones que ocurran, por ejemplo, de
+llaves duplicadas o campos unicos, saltarán al finalizar la ejecución del método y no durante,
+por eso, si queremos capturar con Try catch dichas excepciones para manejarlas, debemos
+adelantar la confirmacion de la transaccion para que los cambios se reflejen de forma
+inmediata en la base de datos.
+
+Para ello se usa el metodo flush() justo despues de llamar al metodo save() de JPA, esto
+se hace dentro de un try, para que en el catch capture las excepciones.
+
+IMPORTANTE: El flush no es necesario en el create, ya que el registro SI se inserta de
+forma inmediata justo despues de llamar al save() y las excepciones saltan de forma inmediata.
+Tampoco es necesario en el delete.
+
+Además, es importante tambien, en la anotación @Transactional utilizar el atributo rollbackFor,
+para especificar qué excepciones lanzadas realizarán un rollback, debemos colocar nuestras
+excepciones personalizadas.
+
+
+NOTA IMPORTANTE: La biblioteca de serializacion Jackson NO soporta atributos que tengan el
+prefijo get o is, en el caso de un boolean, por ejemplo, isAdmin, jackson al serializar,
+mostrará el atributo sin el prefijo, es decir, mostrará "admin", por eso, en las clases DTO
+o entidades, es mejor colocar SOLO el nombre del atributo, sin ningun prefijo, por ejemplo,
+"admin"
